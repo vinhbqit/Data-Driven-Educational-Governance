@@ -1,5 +1,7 @@
 # Data-Driven Educational Governance
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25488529.svg)](https://doi.org/10.5281/zenodo.25488529)
+
 Companion code for the article *"Data-Driven Educational Governance: A Two-Stage Machine Learning
 Approach to Evaluating the Implementation of Vietnam's 2018 General Education Curriculum"*.
 
