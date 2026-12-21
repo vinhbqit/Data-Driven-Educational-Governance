@@ -12,3 +12,5 @@
 | Section 4.4, Table S2 – convergence with the single-stage solution of the project report (requires `--legacy-group-scores`) | `legacy_vs_two_stage_crosstab.csv`, `tableS2_single_stage_profiles.csv`, `summary.json` |
 | Table S1 – internal consistency | `tableS1_reliability.csv` |
 | Archetype of each questionnaire | `assignments.csv` |
+| Figures S1–S2 | `python scripts/make_supplementary_figures.py --indicators <file> --out <folder>` |
+| Figure 1 – architecture of the pilot system | `docs/figures/architecture.tex` (TikZ; `pdflatex architecture.tex`) |
