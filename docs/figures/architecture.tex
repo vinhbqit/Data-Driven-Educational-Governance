@@ -1,0 +1,90 @@
+% Figure 1 - Architecture of the pilot evaluation system (ddeg 1.0.0)
+% Build: pdflatex architecture.tex
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{lane}{HTML}{F3F4F6}
+\definecolor{edge}{HTML}{6B7280}
+\definecolor{acc}{HTML}{1D4E89}
+\definecolor{accl}{HTML}{E6EEF7}
+\definecolor{off}{HTML}{8A5A00}
+\definecolor{offl}{HTML}{FBF3E4}
+\tikzset{
+  >={Stealth[length=2.6mm]},
+  box/.style={draw=edge, fill=white, rounded corners=2pt, align=center, text width=#1,
+              inner sep=4pt, font=\footnotesize, text=ink, minimum height=9mm},
+  box/.default=40mm,
+  pipe/.style={box=46mm, draw=acc, fill=accl},
+  offbox/.style={box=#1, draw=off, fill=offl},
+  lanebox/.style={draw=edge!60, fill=lane, rounded corners=4pt, inner sep=7pt},
+  lanetitle/.style={font=\small\bfseries, text=ink, anchor=south west},
+  num/.style={circle, draw=acc, fill=white, text=acc, font=\scriptsize\bfseries, inner sep=1.2pt},
+  flow/.style={->, draw=acc, line width=0.9pt},
+  offflow/.style={->, draw=off, line width=0.9pt, dashed}
+}
+\begin{document}
+\begin{tikzpicture}[node distance=4.2mm and 9mm]
+
+% ---------------- (1) Data collection ----------------
+\node[box=40mm] (q) {\textbf{School questionnaire}\\ 236 items (CIPP)\\ 198 quantitative indicators};
+\node[box=40mm, below=of q] (js) {\textbf{End-page JavaScript}\\ reads answers through the\\ Expression Manager};
+\node[box=40mm, below=of js] (post) {HTTP POST (JSON)\\ \texttt{\{answers: \{code: value\}\}}};
+\draw[flow] (q) -- (js);
+\draw[flow] (js) -- (post);
+
+% ---------------- (2) Flask service ----------------
+\node[pipe, right=17mm of q.north east, anchor=north west] (code) {\textbf{Coding}: codebook rules (ordinal\\ codes, yes/no, reflected items)};
+\node[pipe, below=of code] (scale) {\textbf{Rescaling}: reference minima,\\ maxima and means (imputation)};
+\node[pipe, below=of scale] (s1) {\textbf{Stage 1}: nearest centroid in\\ each of the 31 attribute groups};
+\node[pipe, below=of s1] (oh) {\textbf{One-hot encoding} of the\\ 31 memberships (98 indicators)};
+\node[pipe, below=of oh] (s2) {\textbf{Stage 2}: nearest archetype\\ centroid (K-Means, \textit{k} = 3)};
+\node[pipe, below=of s2] (sc) {\textbf{Group scores}: 31 interpretive\\ scores (composition indices)};
+\foreach \a/\b in {code/scale, scale/s1, s1/oh, oh/s2, s2/sc} \draw[flow] (\a) -- (\b);
+
+% ---------------- (3) Results ----------------
+\node[box=42mm, right=17mm of code.north east, anchor=north west] (store) {\textbf{Result store}\\ unique identifier,\\ link \texttt{/results/<id>}};
+\node[box=42mm, below=of store, minimum height=34mm] (page) {\textbf{Results page}\\[3pt]
+  \begin{minipage}{40mm}\raggedright\footnotesize
+  \textbullet\ assigned archetype\\
+  \textbullet\ 31 group scores vs\\\hspace*{2.2mm}archetype means\\
+  \textbullet\ largest gaps vs the\\\hspace*{2.2mm}model-school profile\\\hspace*{2.2mm}(Cluster 1)\\
+  \textbullet\ archetype-specific\\\hspace*{2.2mm}recommendations
+  \end{minipage}};
+\node[box=42mm, below=of page] (users) {\textbf{Users}: school leaders and\\ education authorities};
+\draw[flow] (store) -- (page);
+\draw[flow] (page) -- (users);
+
+% ---------------- lanes ----------------
+\begin{scope}[on background layer]
+  \node[lanebox, fit=(q)(js)(post)] (L1) {};
+  \node[lanebox, fit=(code)(sc)] (L2) {};
+  \node[lanebox, fit=(store)(page)(users)] (L3) {};
+\end{scope}
+\node[lanetitle] at ([yshift=1pt]L1.north west) {LimeSurvey};
+\node[lanetitle] at ([yshift=1pt]L2.north west) {Flask web service \texttt{/api/v1/classify}};
+\node[lanetitle] at ([yshift=1pt]L3.north west) {Feedback};
+
+% cross-lane flows
+\draw[flow] (post.east) -- ++(4.5mm,0) |- (code.west);
+\draw[flow] (sc.east) -- ++(4.5mm,0) |- (store.west);
+
+% step numbers matching the text of Section 4.5
+\node[num] at ($(L1.north east)+(-3mm,-3mm)$) {1};
+\node[num] at ($(L2.north east)+(-3mm,-3mm)$) {2};
+\node[num] at ($(L3.north east)+(-3mm,-3mm)$) {3};
+
+% ---------------- offline training ----------------
+\node[offbox=46mm, anchor=north] (fit) at ($(L2.south)+(0,-10mm)$) {\textbf{Fitted model} (joblib): rescaling\\ parameters, Stage-1 and Stage-2\\ centroids, archetype profiles};
+\node[offbox=40mm, anchor=north] (ref) at (fit.north -| L1.south) {\textbf{Reference sample}\\ 492 questionnaires,\\ 324 schools};
+\draw[offflow] (ref) -- node[above, font=\scriptsize, text=off]{\texttt{ddeg run}} (fit);
+\draw[offflow] (fit.north) -- node[right, font=\scriptsize, text=off, align=left]{loaded by\\ the service} (L2.south);
+
+% legend
+\node[anchor=north west, font=\scriptsize, text=ink] at ($(ref.south west |- fit.south)+(0,-4mm)$)
+  {\tikz{\draw[flow](0,0)--(6mm,0);} online classification of a newly surveyed school\qquad
+   \tikz{\draw[offflow](0,0)--(6mm,0);} offline estimation of the two-stage model from the reference sample};
+\end{tikzpicture}
+\end{document}
