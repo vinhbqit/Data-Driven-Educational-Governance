@@ -1,0 +1,30 @@
+# Confidential survey data: never commit
+data/raw/*
+!data/raw/.gitkeep
+*.xlsx
+*.xls
+
+# Generated results and fitted models (regenerate with `ddeg run`)
+outputs/*
+!outputs/.gitkeep
+models/*
+!models/.gitkeep
+*.joblib
+*.pkl
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

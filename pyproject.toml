@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ddeg"
+version = "1.0.0"
+description = "Two-stage clustering of school-level CIPP indicators for evaluating the implementation of Vietnam's 2018 General Education Curriculum"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "scipy>=1.10",
+  "scikit-learn>=1.4",
+  "kmodes>=0.12",
+  "joblib>=1.3",
+  "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+app = ["flask>=3.0"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+ddeg = "ddeg.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

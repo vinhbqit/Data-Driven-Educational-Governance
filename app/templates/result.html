@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết quả tự đánh giá triển khai CTGDPT 2018</title>
+<style>
+ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#1f2933}
+ h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:2rem}
+ .tag{display:inline-block;padding:.3rem .7rem;border-radius:4px;background:#e6f0fa;font-weight:600}
+ table{border-collapse:collapse;width:100%;font-size:.9rem} td,th{padding:.35rem .5rem;border-bottom:1px solid #e4e7eb;text-align:left}
+ .bar{height:.7rem;background:#3b82c4;border-radius:2px} .ref{height:.7rem;background:#cbd2d9;border-radius:2px}
+ .note{color:#616e7c;font-size:.85rem}
+</style>
+</head>
+<body>
+<h1>Kết quả tự đánh giá triển khai Chương trình GDPT 2018</h1>
+<p>Kiểu hình của nhà trường: <span class="tag">Nhóm {{ r.archetype }} — {{ r.name }}</span></p>
+{% if r.missing %}<p class="note">{{ r.missing }} câu trả lời bị thiếu đã được thay bằng giá trị trung bình của mẫu tham chiếu.</p>{% endif %}
+
+<h2>Khuyến nghị</h2>
+<ul>{% for t in r.recommendations %}<li>{{ t }}</li>{% endfor %}</ul>
+
+<h2>Năm nhóm chỉ số có khoảng cách lớn nhất so với nhóm trường tham chiếu</h2>
+<table><tr><th>Nhóm</th><th>Điểm của trường</th><th>Điểm tham chiếu</th></tr>
+{% for code, name, v, ref in r.gaps %}<tr><td>{{ code }} {{ name }}</td><td>{{ '%.2f'|format(v) }}</td><td>{{ '%.2f'|format(ref) }}</td></tr>{% endfor %}
+</table>
+
+<h2>Điểm 31 nhóm chỉ số (thang 0–1)</h2>
+<table><tr><th>Nhóm</th><th style="width:40%">Trường (xanh) và trung bình kiểu hình (xám)</th><th>Trường</th></tr>
+{% for code, name, v, ref in r.scores %}
+<tr><td>{{ code }} {{ name }}</td>
+<td><div class="bar" style="width:{{ (v*100)|round(1) }}%"></div><div class="ref" style="width:{{ (ref*100)|round(1) }}%;margin-top:2px"></div></td>
+<td>{{ '%.2f'|format(v) }}</td></tr>{% endfor %}
+</table>
+<p class="note">Kết quả mang tính chẩn đoán, phục vụ tự đánh giá và lập kế hoạch hỗ trợ; không dùng để xếp hạng nhà trường.</p>
+</body>
+</html>

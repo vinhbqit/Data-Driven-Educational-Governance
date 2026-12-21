@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article and this repository."
+title: "Data-Driven Educational Governance: two-stage clustering of school-level CIPP indicators"
+version: 1.0.0
+date-released: 2026-12-21
+license: MIT
+repository-code: "https://github.com/vinhbqit/Data-Driven-Educational-Governance"
+authors:
+  - name: "Research team of project NV24-03, Hanoi National University of Education"
+keywords:
+  - educational data mining
+  - CIPP model
+  - K-Means
+  - school typology
+  - curriculum implementation
+  - Vietnam
+preferred-citation:
+  type: article
+  title: "Data-Driven Educational Governance: A Two-Stage Machine Learning Approach to Evaluating the Implementation of Vietnam's 2018 General Education Curriculum"
+  authors:
+    - name: "Research team of project NV24-03, Hanoi National University of Education"
+  status: submitted
